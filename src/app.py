@@ -52,7 +52,7 @@ from event_ui import EventTools, matches, recipe_for, adjusted
 from event_grade import measure, LEVELS
 from auto_campus import normalize_venue_hint
 
-APP_VERSION = 'v0.5.2'
+APP_VERSION = 'v0.5.3'
 DIM = 'color:#989ca7;font-size:12px'
 BOLD = 'font-weight:600;font-size:13px'
 SUPPORTED = SUPPORTED_EXTS
@@ -563,6 +563,22 @@ class Export(QDialog):
         self.confirm.setEnabled(bool(self.chosen) and not waiting)
         self.adjustSize()
         self._update_filename_preview()
+
+    def accept(self):
+        # 在对话框仍有效时读取控件。取消选目录或出错时保留用户的设置。
+        if not self.confirm.isEnabled():
+            return
+        try:
+            config = self.build_config()
+            folder = QFileDialog.getExistingDirectory(self, '选择成片保存文件夹（同名自动避让，绝不覆盖原片）')
+        except Exception as exc:
+            QMessageBox.warning(self, '无法准备导出', f'请检查导出设置后重试。\n{exc}')
+            return
+        if not folder:
+            return
+        self.export_config = config
+        self.output_folder = Path(folder)
+        super().accept()
 
     def build_config(self) -> ExportConfig:
         pk = self._preset_keys[max(0, self.preset_cb.currentIndex())]
@@ -2832,7 +2848,7 @@ class Window(EventTools, QMainWindow):
         dlg.deleteLater()
         if not accepted:
             return
-        cfg = dlg.build_config()
+        cfg = dlg.export_config
         self.export_target_preset = cfg.target_preset
         self.store.export_prefs = {
             'mode': cfg.mode,
@@ -2857,9 +2873,7 @@ class Window(EventTools, QMainWindow):
             'watermark_text': cfg.watermark_text,
         }
         self.store.save()
-        out = QFileDialog.getExistingDirectory(self, '选择成片保存文件夹（同名自动避让，绝不覆盖原片）')
-        if out:
-            self.start_export(dlg.chosen, Path(out), cfg)
+        self.start_export(dlg.chosen, dlg.output_folder, cfg)
 
     def start_export(self, chosen: list[Photo], out: Path, cfg: ExportConfig):
         self.active = True

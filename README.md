@@ -1,6 +1,6 @@
 # Light AI
 
-Light AI 是一款在 Windows 本地运行的校园活动摄影工作台，支持 Nikon NEF 和 JPEG 的批量初筛、调色与导出。照片处理在本机完成。这个公开源码快照基于 v0.5.2。
+Light AI 是一款在 Windows 本地运行的校园活动摄影工作台，支持 Nikon NEF 和 JPEG 的批量初筛、调色与导出。照片处理在本机完成。这个公开源码快照基于 v0.5.3。
 
 ## 使用流程
 
@@ -32,6 +32,7 @@ py -3.14 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe tests\test_v5.py
+.\.venv\Scripts\python.exe tests\test_export_dialog.py
 .\.venv\Scripts\python.exe tests\test_e2e_v2.py
 .\.venv\Scripts\python.exe tests\test_stability.py
 ```
